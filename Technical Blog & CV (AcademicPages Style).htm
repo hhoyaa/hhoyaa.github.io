@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>김진호 (Jinho Kim) · Tech Blog & CV</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter, Noto Sans KR, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'Consolas', 'monospace'],
+          },
+          colors: {
+            ap: {
+              accent: '#2f7f93',      /* Classic AcademicPages Teal-Blue */
+              accentDark: '#52adc8',
+              terra: '#c2410c',       /* Domain accent */
+              borderLight: '#e5e7eb',
+              borderDark: '#334155',
+              bgLight: '#ffffff',
+              bgDark: '#18181b',
+              cardDark: '#202024',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* AcademicPages & Minimal Mistakes subtle typography refinements */
+    body {
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .ap-section-title {
+      border-bottom: 1px solid #d1d5db;
+      padding-bottom: 0.45rem;
+      margin-bottom: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .dark .ap-section-title {
+      border-bottom-color: #3f3f46;
+    }
+    .ap-nav-link {
+      position: relative;
+      padding-bottom: 4px;
+    }
+    .ap-nav-link.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 2.5px;
+      background-color: #2f7f93;
+      border-radius: 2px;
+    }
+    .dark .ap-nav-link.active::after {
+      background-color: #52adc8;
+    }
+    /* Custom scrollbar for code blocks */
+    pre::-webkit-scrollbar {
+      height: 6px;
+    }
+    pre::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-white text-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 transition-colors duration-200">
+
+  <!-- Top Sticky Navigation Bar (AcademicPages Masthead) -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-zinc-900/95 backdrop-blur border-b border-zinc-200 dark:border-zinc-800">
+    <div class="max-w-[1160px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Site Brand / Title -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="switchTab('cv')" class="text-left font-bold text-base sm:text-lg text-zinc-900 dark:text-zinc-100 hover:text-ap-accent dark:hover:text-ap-accentDark transition truncate">
+          김진호 <span class="text-zinc-400 dark:text-zinc-500 font-normal">·</span> <span class="font-semibold text-zinc-700 dark:text-zinc-300">Tech Blog &amp; CV</span>
+        </button>
+      </div>
+
+      <!-- Desktop Navigation Links -->
+      <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-6 text-[15px] font-medium text-zinc-600 dark:text-zinc-300">
+        <button data-nav="cv" onclick="switchTab('cv')" class="ap-nav-link active hover:text-zinc-950 dark:hover:text-white transition">CV</button>
+        <button data-nav="portfolio" onclick="switchTab('portfolio')" class="ap-nav-link hover:text-zinc-950 dark:hover:text-white transition">Portfolio</button>
+        <button data-nav="blog" onclick="switchTab('blog')" class="ap-nav-link hover:text-zinc-950 dark:hover:text-white transition">Tech Blog</button>
+        <button data-nav="presentations" onclick="switchTab('presentations')" class="ap-nav-link hover:text-zinc-950 dark:hover:text-white transition">Presentations</button>
+        <button data-nav="skills" onclick="switchTab('skills')" class="ap-nav-link hover:text-zinc-950 dark:hover:text-white transition">Skills</button>
+      </nav>
+
+      <!-- Right Action Controls -->
+      <div class="flex items-center gap-2">
+        <!-- GitHub Pages Guide / Copy HTML Button -->
+        <button onclick="openDeployModal()" title="GitHub Pages 배포 및 소스 복사" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+          <i class="fa-brands fa-github"></i>
+          <span>Pages 배포 가이드</span>
+        </button>
+
+        <!-- Light / Dark Theme Toggle -->
+        <button id="themeToggle" onclick="toggleTheme()" aria-label="테마 전환" class="p-2.5 rounded-md border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+          <i id="themeIcon" class="fa-solid fa-moon text-sm"></i>
+        </button>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="모바일 메뉴 열기" class="md:hidden p-2.5 rounded-md border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300">
+          <i class="fa-solid fa-bars text-sm"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileNav" class="hidden md:hidden border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 py-3 space-y-1">
+      <button data-nav-mobile="cv" onclick="switchTab('cv'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-sm font-semibold text-ap-accent dark:text-ap-accentDark bg-zinc-100 dark:bg-zinc-800">CV (전체 이력서)</button>
+      <button data-nav-mobile="portfolio" onclick="switchTab('portfolio'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-sm font-medium text-zinc-700 dark:text-zinc-300">Portfolio (프로젝트)</button>
+      <button data-nav-mobile="blog" onclick="switchTab('blog'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-sm font-medium text-zinc-700 dark:text-zinc-300">Tech Blog (기술 블로그)</button>
+      <button data-nav-mobile="presentations" onclick="switchTab('presentations'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-sm font-medium text-zinc-700 dark:text-zinc-300">Presentations (학술 포스터)</button>
+      <button data-nav-mobile="skills" onclick="switchTab('skills'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-sm font-medium text-zinc-700 dark:text-zinc-300">Skills (기술 역량)</button>
+      <button onclick="openDeployModal(); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-sm font-medium text-zinc-600 dark:text-zinc-400 border-t border-zinc-100 dark:border-zinc-800 mt-1 pt-2">
+        <i class="fa-brands fa-github mr-1.5"></i>GitHub Pages 배포 가이드
+      </button>
+    </div>
+  </header>
+
+  <!-- Main 2-Column AcademicPages Container -->
+  <div class="max-w-[1160px] mx-auto px-4 sm:px-6 py-8 lg:py-10">
+    <div class="flex flex-col lg:flex-row gap-8 lg:gap-10 items-start">
+
+      <!-- Left Sticky Author Sidebar (280px on Desktop) -->
+      <aside class="w-full lg:w-[280px] lg:sticky lg:top-24 shrink-0 bg-zinc-50/70 dark:bg-zinc-800/40 lg:bg-transparent lg:dark:bg-transparent p-5 lg:p-0 rounded-xl border border-zinc-200/80 dark:border-zinc-800 lg:border-none">
+        <div class="flex flex-row lg:flex-col items-center lg:items-start gap-4 lg:gap-0">
+          <!-- Geometric Monogram Avatar Badge ('JK') -->
+          <div class="w-20 h-20 lg:w-40 lg:h-40 rounded-full bg-zinc-900 dark:bg-zinc-800 border-2 border-zinc-200 dark:border-zinc-700 flex flex-col items-center justify-center shrink-0 shadow-sm relative overflow-hidden">
+            <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#52adc8 1px, transparent 1px); background-size: 10px 10px;"></div>
+            <span class="font-mono text-2xl lg:text-4xl font-extrabold tracking-tight text-white relative z-10">JK</span>
+            <span class="hidden lg:inline-block font-mono text-[10px] tracking-widest uppercase text-ap-accentDark mt-1 relative z-10">AI Engineer</span>
+          </div>
+
+          <!-- Author Name & Bio -->
+          <div class="lg:mt-4 min-w-0">
+            <h1 class="text-xl lg:text-[22px] font-bold text-zinc-900 dark:text-zinc-100 leading-snug">
+              김진호 <span class="block sm:inline lg:block text-sm font-medium text-zinc-500 dark:text-zinc-400 font-mono">Jinho Kim</span>
+            </h1>
+            <p class="mt-2 text-[13.5px] leading-relaxed text-zinc-600 dark:text-zinc-300">
+              데이터 검증과 경량 SLM 파인튜닝으로 실서비스에 바로 연동되는 AI 에이전트를 만드는 엔지니어
+            </p>
+          </div>
+        </div>
+
+        <!-- Author Metadata Links (AcademicPages Icon List) -->
+        <ul class="mt-5 pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-2.5 text-[13.5px] text-zinc-700 dark:text-zinc-300">
+          <li class="flex items-start gap-2.5">
+            <i class="fa-solid fa-location-dot w-4 text-center mt-1 text-zinc-500 dark:text-zinc-400"></i>
+            <span>전주, 대한민국 (Jeonju, KR)</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <i class="fa-solid fa-building-columns w-4 text-center mt-1 text-zinc-500 dark:text-zinc-400"></i>
+            <span>전주대학교 · 피지컬 AI 부트캠프 3조</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <i class="fa-solid fa-microchip w-4 text-center mt-1 text-ap-accent dark:text-ap-accentDark"></i>
+            <span class="font-medium">AI 데이터 · 경량 모델링</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <i class="fa-brands fa-github w-4 text-center mt-1 text-zinc-700 dark:text-zinc-200"></i>
+            <a href="https://github.com/2026-2-projects/ai-fashion-agent" target="_blank" rel="noopener noreferrer" class="text-ap-accent dark:text-ap-accentDark hover:underline break-all">
+              github.com/2026-2-projects/ai-fashion-agent
+            </a>
+          </li>
+          <li class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <i class="fa-solid fa-envelope w-4 text-center text-zinc-500 dark:text-zinc-400"></i>
+              <span id="authorEmail" contenteditable="true" spellcheck="false" title="클릭하여 이메일 주소 직접 수정 가능" class="font-mono text-xs truncate px-1 py-0.5 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800 focus:bg-zinc-100 dark:focus:bg-zinc-800 outline-none">k2051607@jj.ac.kr</span>
+            </div>
+            <button onclick="copyEmail()" title="이메일 주소 복사" class="shrink-0 px-2 py-1 text-[11px] font-medium rounded border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+              <i class="fa-regular fa-copy"></i> 복사
+            </button>
+          </li>
+        </ul>
+
+        <!-- Quick Status Summary Box -->
+        <div class="mt-5 p-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800/70 border border-zinc-200 dark:border-zinc-700/80 text-xs space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-zinc-500 dark:text-zinc-400">Core Model</span>
+            <span class="font-mono font-semibold text-zinc-800 dark:text-zinc-200">Qwen3.5-4B (LoRA)</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-zinc-500 dark:text-zinc-400">Dataset Scale</span>
+            <span class="font-mono font-semibold text-ap-accent dark:text-ap-accentDark">80 → 864 entries</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-zinc-500 dark:text-zinc-400">Eval Pass Rate</span>
+            <span class="font-mono font-semibold text-emerald-600 dark:text-emerald-400">24 / 24 (100.0%)</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Main Content Area -->
+      <main id="mainContent" class="flex-1 min-w-0 w-full">
+        <!-- Dynamically rendered views: CV (default), Portfolio, Tech Blog, Presentations, Skills, Single Post -->
+      </main>
+
+    </div>
+  </div>
+
+  <!-- Footer (AcademicPages Minimal Footer) -->
+  <footer class="border-t border-zinc-200 dark:border-zinc-800 mt-12 py-8 bg-zinc-50/60 dark:bg-zinc-900">
+    <div class="max-w-[1160px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500 dark:text-zinc-400">
+      <p>© 2026 김진호 (Jinho Kim). Powered by AcademicPages-inspired Single-File Architecture.</p>
+      <div class="flex items-center gap-4">
+        <a href="https://github.com/2026-2-projects/ai-fashion-agent" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-800 dark:hover:text-zinc-200 transition">
+          <i class="fa-brands fa-github mr-1"></i>GitHub Repository
+        </a>
+        <button onclick="openDeployModal()" class="hover:text-zinc-800 dark:hover:text-zinc-200 transition">
+          <i class="fa-solid fa-code mr-1"></i>HTML 소스 복사
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal 1: Experiment Metrics Comparison Modal -->
+  <div id="metricsModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeMetricsModal()">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl max-w-2xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-4">
+        <div>
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-ap-accent dark:text-ap-accentDark">Quantitative Evaluation Benchmark</span>
+          <h3 id="metricsModalTitle" class="text-lg font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">단계별 모델 성능 비교</h3>
+        </div>
+        <button onclick="closeMetricsModal()" class="p-2 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="metricsModalBody" class="mt-4 space-y-5 text-sm">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: GitHub Pages Deploy & Copy HTML Modal -->
+  <div id="deployModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeDeployModal()">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl max-w-xl w-full p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-4">
+        <div>
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-ap-accent dark:text-ap-accentDark">GitHub Pages Deployment</span>
+          <h3 class="text-lg font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">개인 기술 블로그 배포 및 HTML 소스 복사</h3>
+        </div>
+        <button onclick="closeDeployModal()" class="p-2 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="mt-4 space-y-4 text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
+        <p>이 페이지는 별도의 빌드 도구 없이 단일 <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">index.html</code> 파일만으로 GitHub Pages에 바로 배포할 수 있도록 설계되었습니다.</p>
+        <ol class="list-decimal pl-5 space-y-2 text-[13.5px]">
+          <li>GitHub에서 <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">&lt;본인아이디&gt;.github.io</code> 이름으로 새 Public 저장소를 생성합니다.</li>
+          <li>아래 <strong>[전체 HTML 소스 복사]</strong> 버튼을 눌러 코드를 복사한 뒤, 저장소 루트에 <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">index.html</code> 파일로 커밋합니다.</li>
+          <li>저장소 <strong>Settings → Pages</strong>에서 Branch를 <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">main / (root)</code>로 지정하면 즉시 블로그가 개설됩니다.</li>
+        </ol>
+        <div class="pt-2 flex flex-wrap items-center justify-end gap-2 border-t border-zinc-200 dark:border-zinc-800">
+          <button onclick="copyFullHtmlSource()" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-ap-accent hover:bg-ap-accent/90 text-white font-semibold text-xs transition">
+            <i class="fa-regular fa-copy"></i>
+            <span>전체 HTML 소스 복사</span>
+          </button>
+          <button onclick="closeDeployModal()" class="px-4 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+            닫기
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification (Replaces alert()) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 pointer-events-none transition-all duration-300 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-4 py-2.5 rounded-lg shadow-lg text-xs font-semibold flex items-center gap-2">
+    <i class="fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600"></i>
+    <span id="toastMessage">복사되었습니다.</span>
+  </div>
+
+  <!-- Application Data & Interactive Logic -->
+  <script>
+    // =========================================================================
+    // 1. STRUCTURED PORTFOLIO & TECH BLOG DATASET (Verified Project Facts)
+    // =========================================================================
+    const PORTFOLIO_ITEMS = [
+      {
+        id: 'portfolio-1',
+        year: '2026',
+        title: '상황·취향 기반 AI 패션 에이전트 5 LOOK 추천 모델 고도화 (Qwen3.5-4B LoRA v0.1)',
+        role: 'AI 데이터 파이프라인 & 경량 모델링 전담 (4인 팀)',
+        venue: '전주대학교 피지컬 AI 부트캠프 3조 · 대표 프로젝트 ①',
+        tags: ['Qwen3.5-4B', 'LoRA 파인튜닝', '864건 데이터', '100% 통과'],
+        metrics: [
+          { label: '자동 평가 통과율', value: '87.5% → 100.0%' },
+          { label: '코디 ID 규격 정확도', value: '+40.0%p (60% → 100%)' },
+          { label: '학습 데이터 규모', value: '80건 → 864건 (10.8x)' }
+        ],
+        summary: '기존 범용 4B 모델이 코디 번호를 "look_001" 등 임의 문자열로 출력해 백엔드 DB 자동 파싱이 실패하던 문제를 해결하기 위해, 5 LOOK 표준 규격을 반영한 864건의 학습 데이터를 구축하고 Qwen3.5-4B 모델을 LoRA(FP16) 방식으로 미세조정했습니다. 동일 테스트셋 8건(24개 세부 평가 항목)에서 100.0% 통과율을 달성했습니다.',
+        repoUrl: 'https://github.com/2026-2-projects/ai-fashion-agent',
+        detailSections: {
+          problem: '기존 Base 4B 모델은 코디 추천 시 정수형 ID(1~5) 대신 임의 문자열("look_001")을 출력하거나 추천 개수를 누락하여 앱 백엔드 파서(Validator)에서 24개 항목 중 3건의 치명적 오류를 발생시켰습니다.',
+          approach: '코디 추천 540건과 상황 판단 324건을 결합한 총 864건의 Gold Data 확장셋을 구축하고, 평가셋(8건)과 검증셋(8건)을 엄격히 격리한 상태에서 Google Colab T4 GPU 환경에서 Qwen3.5-4B LoRA 파인튜닝을 수행했습니다.',
+          outcome: 'Train Loss 0.4376 / Val Loss 0.4976으로 안정적으로 수렴했으며, 앱 연동 필수 규격 24개 항목 전원 통과(100.0%) 및 코디 ID 규격 정확도 +40.0%p 향상을 기록했습니다.',
+          codeSample: `{
+  "recommendation_id": 1,
+  "role": "메인 출근룩 (날씨·일정 최적화)",
+  "items": {
+    "outer": "네이비 싱글 블레이저",
+    "top": "아이보리 코튼 니트",
+    "bottom": "차콜 슬랙스"
+  },
+  "reason": "오전 기온 14도 일교차와 오후 미팅 일정을 반영한 단정한 비즈니스 캐주얼"
+}`
+        }
+      },
+      {
+        id: 'portfolio-2',
+        year: '2026',
+        title: '학습 데이터 자동 무결성 검증 및 평가셋 격리 파이프라인',
+        role: '데이터 파이프라인 및 자동 채점 스크립트 설계',
+        venue: '전주대학교 피지컬 AI 부트캠프 3조 · 데이터 엔지니어링 트랙',
+        tags: ['데이터파이프라인', 'JSON Schema', 'validation_report.json', '누수방지'],
+        metrics: [
+          { label: '초기 통과율 개선', value: '37.5% → 87.5%' },
+          { label: 'JSON 문법 유효성', value: '100.0% 달성' },
+          { label: '평가셋 격리', value: 'Train 864 / Val 8 / Test 8' }
+        ],
+        summary: '초기 80건 파일럿 학습에서 발생한 특수문자 JSON 파싱 오류(FR-015)와 도구 호출 분포 편향을 원천 차단하기 위해, 학습 전 자동 무결성 검수 리포트(validation_report.json)와 데이터 누수(Data Leakage) 방지 분할 파이프라인을 구축했습니다.',
+        repoUrl: 'https://github.com/2026-2-projects/ai-fashion-agent',
+        detailSections: {
+          problem: '80건 소규모 파일럿 학습 시 특정 샘플(FR-015)에서 따옴표 이스케이프 누락으로 JSON 파싱이 중단되었으며, 데이터 중복으로 인해 평가 신뢰도가 저하될 위험이 있었습니다.',
+          approach: '학습 스크립트 실행 전 모든 레코드의 JSON 스키마 유효성, ID 중복 여부, 4대 도구 분포 균형을 자동 점검하는 validation_report.json 생성기를 구현하고, 평가용 8건은 학습 데이터와 완전히 분리했습니다.',
+          outcome: '초기 미학습 모델 대비 파일럿 단계 통과율을 37.5%에서 87.5%로 끌어올렸으며, 최종 864건 확장 데이터셋에서는 문법 오류 0건(유효성 100%)을 확보했습니다.',
+          codeSample: `{
+  "dataset_version": "v0.1_integrated_864",
+  "total_records": 864,
+  "splits": { "train": 864, "val": 8, "test": 8 },
+  "integrity_checks": {
+    "json_syntax_valid": "100.0% (864/864)",
+    "duplicate_ids": 0,
+    "leakage_overlap": 0
+  }
+}`
+        }
+      },
+      {
+        id: 'portfolio-3',
+        year: '2026',
+        title: '질문 의도 분기(Tool Calling vs. Direct Answer) 및 표준 출력 규격 설계',
+        role: '에이전트 행동 라우팅 규격 및 4대 조회 도구 명세 설계',
+        venue: '전주대학교 피지컬 AI 부트캠프 3조 · 에이전트 아키텍처 트랙',
+        tags: ['AIAgent', 'Tool Calling', 'Direct Answer', 'TEST-007'],
+        metrics: [
+          { label: '첫 행동 분기 정확도', value: '+33.3%p (66.7% → 100%)' },
+          { label: '과잉 JSON 응답 억제', value: 'TEST-007 100% 해결' },
+          { label: '연동 외부 도구', value: '날씨·일정·옷장·취향 4종' }
+        ],
+        summary: '단순 패션 색 조합 질문(TEST-007)에도 불필요한 5 LOOK 전체 JSON을 생성해 응답이 지연되던 한계를 해결하기 위해, 외부 정보 조회(Tool Calling)와 즉시 답변(direct_answer)을 명확히 구분하는 324건의 분기 학습 데이터와 자동 채점 규칙을 설계했습니다.',
+        repoUrl: 'https://github.com/2026-2-projects/ai-fashion-agent',
+        detailSections: {
+          problem: '코디 추천 데이터 비중이 높을 경우 모델이 "네이비 자켓에 어울리는 바지 색은?" 같은 단순 상식 질의에도 거대한 5가지 코디 추천 JSON을 출력해 응답 시간과 토큰 비용이 낭비되었습니다.',
+          approach: '날씨(get_weather), 일정(get_schedule), 옷장(get_wardrobe), 취향(get_preferences) 4대 도구 호출 조건과 즉시 답변(direct_answer) 조건을 명세화하고, 첫 행동(Action Routing) 일치 여부를 자동 채점했습니다.',
+          outcome: 'TEST-007을 포함한 분기 평가 항목에서 첫 행동 정확도를 66.7%에서 100.0%(+33.3%p)로 개선하여 불필요한 연산을 제거했습니다.',
+          codeSample: `// TEST-007: 단순 색 조합 질의에 대한 에이전트 분기 응답
+{
+  "action": "direct_answer",
+  "tool_calls": [],
+  "response": "네이비 블레이저에는 차콜 그레이, 베이지 치노, 또는 중청 데님 팬츠가 가장 깔끔하게 어울립니다."
+}`
+        }
+      }
+    ];
+
+    const BLOG_POSTS = [
+      {
+        id: 'post-1',
+        date: '2026-11-18',
+        readTime: '6 min read',
+        category: 'Data Engineering',
+        tags: ['#데이터파이프라인', '#무결성검증', '#GoldData'],
+        title: '초기 80건에서 864건으로: 소형 언어 모델(SLM) 파인튜닝을 위한 무결성 검증과 데이터 확장기',
+        excerpt: '소형 언어 모델 파인튜닝에서 모델 크기보다 결정적인 변수는 데이터의 구조적 일관성과 누수 차단입니다. Pilot 80건의 문법 파싱 오류(FR-015)를 잡고 864건으로 확장한 과정을 정리합니다.',
+        content: `
+          <p class="mb-4">경량 언어 모델(4B 파라미터급)을 실제 서비스의 백엔드 API와 연동할 때 가장 먼저 부딪히는 벽은 <strong>"모델이 사람 눈에는 그럴듯하게 답하지만, JSON 파서가 매번 깨진다"</strong>는 점입니다.</p>
+          <h3 class="text-lg font-bold text-zinc-900 dark:text-zinc-100 mt-6 mb-2">1. 파일럿 80건에서 드러난 문법 파싱 실패 (FR-015)</h3>
+          <p class="mb-4">초기 기준 데이터(Gold Data) 80건으로 1차 미세조정을 진행했을 때, 전체 평가 통과율은 미학습(37.5%) 대비 87.5%까지 상승했지만 <code>FR-015</code> 테스트 케이스에서 특수문자 따옴표 이스케이프 오류로 JSON 디코딩이 실패했습니다. 데이터가 적다 보니 특정 패턴에 과적합되거나 출력 포맷 경계가 흔들린 것이 원인이었습니다.</p>
+          <h3 class="text-lg font-bold text-zinc-900 dark:text-zinc-100 mt-6 mb-2">2. validation_report.json 자동 무결성 검수 도입</h3>
+          <p class="mb-3">데이터를 10.8배(총 864건: 코디 추천 540건 + 상황 판단 324건)로 확장하면서, 학습 파이프라인 앞단에 자동 검증 스크립트를 배치했습니다.</p>
+          <ul class="list-disc pl-5 space-y-1.5 mb-4">
+            <li><strong>스키마 및 문법 100% 사전 검증:</strong> 학습 전 모든 JSON 응답의 파싱 가능 여부 및 필수 키(Key) 존재 확인</li>
+            <li><strong>ID 중복 및 도구 분포 편향 점검:</strong> 날씨·일정·옷장·취향 4대 도구가 한쪽으로 쏠리지 않도록 분포 리포트 생성</li>
+            <li><strong>평가셋 엄격 격리:</strong> 학습(864건), 검증(8건), 평가(8건) 데이터 간 교집합 0건을 보장해 데이터 누수(Data Leakage) 원천 차단</li>
+          </ul>
+          <pre class="bg-zinc-900 text-zinc-100 p-4 rounded-lg font-mono text-xs overflow-x-auto my-4"><code># validate_dataset.py 핵심 검증 로직 요약
+def verify_dataset(records, eval_ids):
+    seen_ids = set()
+    for row in records:
+        assert row["id"] not in eval_ids, "Data Leakage Detected!"
+        assert row["id"] not in seen_ids, f"Duplicate ID: {row['id']}"
+        seen_ids.add(row["id"])
+        parsed = json.loads(row["assistant_output"])  # Strict JSON parse check
+    return {"status": "PASS", "validated_count": len(records)}</code></pre>
+          <p>이 과정을 거친 뒤 확장 데이터셋의 문법 유효성은 100%를 기록했고, 이후 모델 학습에서 파싱 오류는 단 한 건도 재발하지 않았습니다.</p>
+        `
+      },
+      {
+        id: 'post-2',
+        date: '2026-11-21',
+        readTime: '7 min read',
+        category: 'Model Fine-Tuning',
+        tags: ['#LoRA파인튜닝', '#Qwen3.5', '#성능평가'],
+        title: 'Qwen3.5-4B LoRA 튜닝으로 24개 앱 연동 평가 항목 100% 통과하기 (Base vs. Pilot vs. v0.1)',
+        excerpt: '고비용 대형 상용 API 대신 Google Colab T4 GPU 환경에서 Qwen3.5-4B 모델을 FP16 LoRA로 미세조정하여 코디 ID 규격 정확도를 60%에서 100%로 끌어올린 실험 기록입니다.',
+        content: `
+          <p class="mb-4">실서비스 패션 추천 에이전트는 매일 수많은 사용자의 날씨·일정·옷장 데이터를 조회해야 하므로, 대형 상용 LLM API만으로는 운영 비용 부담이 큽니다. 우리는 <strong>Qwen3.5-4B</strong> 경량 모델에 LoRA(Low-Rank Adaptation)를 적용해 비용 효율과 규격 정확도를 동시에 잡는 전략을 택했습니다.</p>
+          <h3 class="text-lg font-bold text-zinc-900 dark:text-zinc-100 mt-6 mb-2">1. 학습 환경 및 수렴 지표</h3>
+          <p class="mb-4">Google Colab T4 GPU 환경에서 FP16 정밀도로 LoRA 어댑터를 학습한 결과, <strong>Train Loss 0.4376 / Val Loss 0.4976</strong>으로 과적합이나 발산 없이 안정적으로 수렴했습니다.</p>
+          <h3 class="text-lg font-bold text-zinc-900 dark:text-zinc-100 mt-6 mb-2">2. 동일 Test Set 8건(24개 세부 항목) 정량 비교</h3>
+          <div class="overflow-x-auto my-4">
+            <table class="w-full text-left border-collapse border border-zinc-200 dark:border-zinc-700 text-xs">
+              <thead>
+                <tr class="bg-zinc-100 dark:bg-zinc-800">
+                  <th class="border border-zinc-200 dark:border-zinc-700 p-2.5">평가 지표</th>
+                  <th class="border border-zinc-200 dark:border-zinc-700 p-2.5">Base 4B (미학습)</th>
+                  <th class="border border-zinc-200 dark:border-zinc-700 p-2.5">Pilot (80건)</th>
+                  <th class="border border-zinc-200 dark:border-zinc-700 p-2.5 text-ap-accent dark:text-ap-accentDark">LoRA v0.1 (864건)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="border border-zinc-200 dark:border-zinc-700 p-2.5 font-semibold">전체 자동 평가 통과율</td>
+                  <td class="border border-zinc-200 dark:border-zinc-700 p-2.5 font-mono">37.5%</td>
+                  <td class="border border-zinc-200 dark:border-zinc-700 p-2.5 font-mono">87.5%</td>
+                  <td class="border border-zinc-200 dark:border-zinc-700 p-2.5 font-mono font-bold text-emerald-600 dark:text-emerald-400">100.0% (24/24)</td>
+                </tr>
+                <tr>
+                  <td class="border border-zinc-200 dark:border-zinc-700 p-2.5 font-semibold">코디 ID(1~5) 정수 규격</td>
+                  <td class="border border-zinc-200 dark:border-zinc-700 p-2.5 font-mono">60.0%</td>
+                  <td class="border border-zinc-200 dark:border-zinc-700 p-2.5 font-mono">80.0%</td>
+                  <td class="border border-zinc-200 dark:border-zinc-700 p-2.5 font-mono font-bold text-emerald-600 dark:text-emerald-400">100.0% (+40.0%p)</td>
+                </tr>
+                <tr>
+                  <td class="border border-zinc-200 dark:border-zinc-700 p-2.5 font-semibold">첫 행동 분기 정확도</td>
+                  <td class="border border-zinc-200 dark:border-zinc-700 p-2.5 font-mono">66.7%</td>
+                  <td class="border border-zinc-200 dark:border-zinc-700 p-2.5 font-mono">83.3%</td>
+                  <td class="border border-zinc-200 dark:border-zinc-700 p-2.5 font-mono font-bold text-emerald-600 dark:text-emerald-400">100.0% (+33.3%p)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>특히 <code>TEST-001</code>과 <code>TEST-005</code>에서 기존 모델이 <code>"look_001"</code>처럼 문자열로 출력하던 ID를 <code>1~5</code> 정수형 시퀀스와 5 LOOK 역할 순서에 맞춰 100% 일관되게 출력하도록 교정했습니다.</p>
+        `
+      },
+      {
+        id: 'post-3',
+        date: '2026-11-23',
+        readTime: '5 min read',
+        category: 'Agent Architecture',
+        tags: ['#AIAgent', '#ToolCalling', '#의도분기'],
+        title: '불필요한 JSON 생성을 막는 Tool Calling vs. Direct Answer 질문 의도 분기 설계 (TEST-007)',
+        excerpt: '사용자가 가벼운 패션 상식을 물었을 때도 5가지 코디 추천 JSON 전체를 생성하던 과잉 응답 문제를 324건의 균형 분기 데이터로 해결한 사례를 소개합니다.',
+        content: `
+          <p class="mb-4">에이전트 시스템에서 모든 질문에 무거운 추천 파이프라인을 가동하면 사용자 경험(응답 속도)과 서버 리소스 모두 손해를 봅니다.</p>
+          <h3 class="text-lg font-bold text-zinc-900 dark:text-zinc-100 mt-6 mb-2">1. TEST-007 사례: 과잉 추천 문제</h3>
+          <p class="mb-4">예를 들어 <em>"베이지 트렌치코트에 어울리는 이너 컬러 추천해줘"</em>라는 일반 패션 상식 질문(<code>TEST-007</code>)에 대해 학습 전 모델은 날씨 API를 호출하려 하거나 거대한 5 LOOK 추천 JSON 블록을 생성했습니다.</p>
+          <h3 class="text-lg font-bold text-zinc-900 dark:text-zinc-100 mt-6 mb-2">2. 이중 축 행동 라우팅(Action Routing) 설계</h3>
+          <p class="mb-3">이를 해결하기 위해 상황 판단 데이터 324건을 별도로 설계하여 모델의 첫 행동을 두 갈래로 명확히 학습시켰습니다.</p>
+          <ul class="list-disc pl-5 space-y-1.5 mb-4">
+            <li><strong>Tool Calling 경로:</strong> 개인화된 코디 추천이 필요한 경우에만 <code>get_weather</code>, <code>get_schedule</code>, <code>get_wardrobe</code>, <code>get_preferences</code> 중 필요한 도구를 선별 호출</li>
+            <li><strong>Direct Answer 경로:</strong> 외부 DB 조회가 불필요한 일반 스타일링 질의에는 <code>direct_answer</code>를 선택해 자연어 핵심 답변만 즉시 반환</li>
+          </ul>
+          <p>결과적으로 첫 행동 분기 정확도가 <strong>66.7%에서 100.0%(+33.3%p)</strong>로 개선되어 불필요한 JSON 생성이 완전히 사라졌습니다.</p>
+        `
+      },
+      {
+        id: 'post-4',
+        date: '2026-11-25',
+        readTime: '5 min read',
+        category: 'Retrospective & Roadmap',
+        tags: ['#회고', '#HITL', '#정성평가'],
+        title: '정형 규격 100% 달성 그 이후: 정성적 문장 품질 한계 분석과 HITL 기반 v0.2 고도화 계획',
+        excerpt: '자동 채점 24항목 100% 통과는 구조적 완성도를 의미할 뿐, 자연어 추천 사유의 완벽함을 보장하지는 않습니다. 정성 검수에서 발견한 한계와 v0.2 로드맵을 공유합니다.',
+        content: `
+          <p class="mb-4">자동 평가 스크립트에서 24개 항목 전수 통과(100.0%)를 달성했지만, 엔지니어로서 수치 뒤에 숨은 정성적 한계를 반드시 짚고 넘어가야 했습니다.</p>
+          <h3 class="text-lg font-bold text-zinc-900 dark:text-zinc-100 mt-6 mb-2">1. 정성 검수에서 발견한 3가지 한계점</h3>
+          <ul class="list-disc pl-5 space-y-1.5 mb-4">
+            <li><strong>어휘 반복 현상:</strong> 추천 사유(reason) 생성 시 <em>"차분한 차분한 분위기의..."</em>처럼 동일 형용사가 연달아 등장하는 사례 발견</li>
+            <li><strong>간헐적 오탈자 및 조사 부자연스러움:</strong> JSON 구조는 완벽하지만 한국어 조사 연결이 매끄럽지 않은 일부 문장 존재</li>
+            <li><strong>평가 표본 수(8건)의 한계:</strong> 핵심 시나리오 8건(24항목)은 통과했으나, 실서비스의 다변화된 엣지 케이스 검증이 추가로 필요함</li>
+          </ul>
+          <h3 class="text-lg font-bold text-zinc-900 dark:text-zinc-100 mt-6 mb-2">2. HITL(Human-in-the-Loop) 기반 v0.2 고도화 로드맵</h3>
+          <p>현재 <strong>v0.1 체크포인트</strong>는 앱 백엔드(FastAPI·PostgreSQL) 및 프론트엔드 통합 기준 모델로 확정하여 배포를 진행하고, 실제 사용자 테스트에서 수집되는 실패 로그와 어휘 반복 사례를 사람이 직접 교정(HITL)한 고품질 데이터셋으로 <strong>LoRA v0.2</strong> 재학습을 추진할 계획입니다.</p>
+        `
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & ROUTING
+    // =========================================================================
+    let state = {
+      activeTab: 'cv',          // 'cv' | 'portfolio' | 'blog' | 'presentations' | 'skills'
+      selectedBlogId: null,     // Single post view ID
+      selectedPortfolioId: null,// Single portfolio detail view ID
+      blogTagFilter: 'ALL',
+      searchQuery: ''
+    };
+
+    // =========================================================================
+    // 3. THEME & UTILITY FUNCTIONS
+    // =========================================================================
+    function toggleTheme() {
+      const html = document.documentElement;
+      const icon = document.getElementById('themeIcon');
+      html.classList.toggle('dark');
+      const isDark = html.classList.contains('dark');
+      icon.className = isDark ? 'fa-solid fa-sun text-sm text-amber-400' : 'fa-solid fa-moon text-sm';
+    }
+
+    function toggleMobileMenu() {
+      const nav = document.getElementById('mobileNav');
+      nav.classList.toggle('hidden');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toastMessage');
+      msgEl.textContent = message;
+      toast.classList.remove('translate-y-16', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-16', 'opacity-0');
+      }, 2600);
+    }
+
+    function copyTextFallback(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('복사에 실패했습니다. 직접 선택해 복사해 주세요.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function copyEmail() {
+      const email = document.getElementById('authorEmail').innerText.trim();
+      copyTextFallback(email, `이메일(${email})이 클립보드에 복사되었습니다.`);
+    }
+
+    function copyFullHtmlSource() {
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      copyTextFallback(fullHtml, '전체 HTML 소스 코드가 클립보드에 복사되었습니다.');
+    }
+
+    function openDeployModal() {
+      document.getElementById('deployModal').classList.remove('hidden');
+    }
+
+    function closeDeployModal() {
+      document.getElementById('deployModal').classList.add('hidden');
+    }
+
+    function openMetricsModal(portfolioId) {
+      const item = PORTFOLIO_ITEMS.find(p => p.id === portfolioId) || PORTFOLIO_ITEMS[0];
+      document.getElementById('metricsModalTitle').textContent = item.title;
+      document.getElementById('metricsModalBody').innerHTML = `
+        <div class="bg-zinc-50 dark:bg-zinc-800/70 p-4 rounded-lg border border-zinc-200 dark:border-zinc-700">
+          <p class="text-xs font-bold text-ap-accent dark:text-ap-accentDark mb-2">단계별 평가 통과율 우상향 추이 (Base → Pilot → LoRA v0.1)</p>
+          <div class="space-y-3 mt-3">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-medium">1단계: Base 모델 (미학습 · 0건)</span>
+                <span class="font-mono font-bold text-zinc-500">37.5% (9/24)</span>
+              </div>
+              <div class="w-full bg-zinc-200 dark:bg-zinc-700 h-2.5 rounded-full overflow-hidden">
+                <div class="bg-zinc-400 h-full rounded-full" style="width: 37.5%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-medium">2단계: Pilot 모델 (1차 검증 · 80건)</span>
+                <span class="font-mono font-bold text-amber-600 dark:text-amber-400">87.5% (21/24)</span>
+              </div>
+              <div class="w-full bg-zinc-200 dark:bg-zinc-700 h-2.5 rounded-full overflow-hidden">
+                <div class="bg-amber-500 h-full rounded-full" style="width: 87.5%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-bold text-zinc-900 dark:text-zinc-100">3단계: LoRA v0.1 (최종 확장 · 864건)</span>
+                <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">100.0% (24/24)</span>
+              </div>
+              <div class="w-full bg-zinc-200 dark:bg-zinc-700 h-2.5 rounded-full overflow-hidden">
+                <div class="bg-ap-accent dark:bg-ap-accentDark h-full rounded-full" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          ${item.metrics.map(m => `
+            <div class="p-3 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900">
+              <div class="text-[11px] text-zinc-500 dark:text-zinc-400">${m.label}</div>
+              <div class="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100 mt-1">${m.value}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div>
+          <p class="text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">검증된 표준 출력 샘플</p>
+          <pre class="bg-zinc-900 text-zinc-100 p-3.5 rounded-lg font-mono text-xs overflow-x-auto"><code>${item.detailSections.codeSample}</code></pre>
+        </div>
+      `;
+      document.getElementById('metricsModal').classList.remove('hidden');
+    }
+
+    function closeMetricsModal() {
+      document.getElementById('metricsModal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & VIEW SWITCHING
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      state.selectedBlogId = null;
+      state.selectedPortfolioId = null;
+      updateNavUI();
+      renderMain();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openPortfolioDetail(id) {
+      state.selectedPortfolioId = id;
+      state.selectedBlogId = null;
+      renderMain();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openBlogPost(id) {
+      state.selectedBlogId = id;
+      state.selectedPortfolioId = null;
+      renderMain();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setBlogTag(tag) {
+      state.blogTagFilter = tag;
+      renderMain();
+    }
+
+    function setSearchQuery(val) {
+      state.searchQuery = val;
+      renderMain();
+      const input = document.getElementById('searchInput');
+      if (input) {
+        input.focus();
+        input.setSelectionRange(val.length, val.length);
+      }
+    }
+
+    function updateNavUI() {
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        if (btn.dataset.nav === state.activeTab) {
+          btn.classList.add('active', 'text-zinc-950', 'dark:text-white', 'font-semibold');
+        } else {
+          btn.classList.remove('active', 'text-zinc-950', 'dark:text-white', 'font-semibold');
+        }
+      });
+      document.querySelectorAll('[data-nav-mobile]').forEach(btn => {
+        if (btn.dataset.navMobile === state.activeTab) {
+          btn.classList.add('text-ap-accent', 'dark:text-ap-accentDark', 'bg-zinc-100', 'dark:bg-zinc-800', 'font-semibold');
+        } else {
+          btn.classList.remove('text-ap-accent', 'dark:text-ap-accentDark', 'bg-zinc-100', 'dark:bg-zinc-800', 'font-semibold');
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. VIEW RENDERERS (AcademicPages /cv/ & Single-Post Layouts)
+    // =========================================================================
+    function renderPortfolioCard(item) {
+      return `
+        <article class="py-4 border-b border-zinc-200/80 dark:border-zinc-800 last:border-b-0">
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-ap-accent/10 text-ap-accent dark:bg-ap-accentDark/15 dark:text-ap-accentDark">${item.year}</span>
+            <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">${item.venue}</span>
+          </div>
+          <h3 class="text-[16.5px] font-bold text-zinc-900 dark:text-zinc-100 leading-snug">
+            <button onclick="openPortfolioDetail('${item.id}')" class="text-left hover:text-ap-accent dark:hover:text-ap-accentDark hover:underline transition">
+              ${item.title}
+            </button>
+          </h3>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+            <strong>김진호 (Jinho Kim)</strong> · ${item.role}
+          </p>
+          <p class="text-[14px] text-zinc-700 dark:text-zinc-300 mt-2 leading-relaxed">
+            ${item.summary}
+          </p>
+          <!-- Metric Badges -->
+          <div class="flex flex-wrap gap-2 mt-2.5">
+            ${item.metrics.map(m => `
+              <span class="inline-flex items-center gap-1.5 text-xs font-mono px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200/80 dark:border-zinc-700">
+                <span class="text-zinc-500 dark:text-zinc-400">${m.label}:</span>
+                <strong class="text-zinc-900 dark:text-zinc-100">${m.value}</strong>
+              </span>
+            `).join('')}
+          </div>
+          <!-- AcademicPages Action Buttons -->
+          <div class="flex flex-wrap items-center gap-2 mt-3">
+            <button onclick="openPortfolioDetail('${item.id}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded border border-ap-accent text-ap-accent dark:border-ap-accentDark dark:text-ap-accentDark hover:bg-ap-accent hover:text-white dark:hover:bg-ap-accentDark dark:hover:text-zinc-900 transition">
+              <i class="fa-regular fa-file-lines"></i> 상세 보기
+            </button>
+            <a href="${item.repoUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+              <i class="fa-brands fa-github"></i> GitHub 코드
+            </a>
+            <button onclick="openMetricsModal('${item.id}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+              <i class="fa-solid fa-chart-simple"></i> 실험 수치 비교
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderCvView() {
+      return `
+        <div class="space-y-9">
+          <!-- Page Header -->
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight">Curriculum Vitae</h1>
+              <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">AI 데이터 파이프라인 구축 · 경량 SLM 파인튜닝 · 실서비스 에이전트 아키텍처</p>
+            </div>
+            <button onclick="window.print()" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+              <i class="fa-solid fa-print"></i> CV 인쇄 / PDF 저장
+            </button>
+          </div>
+
+          <!-- 1. Education & Programs -->
+          <section>
+            <h2 class="ap-section-title text-lg text-zinc-900 dark:text-zinc-100">Education &amp; Programs</h2>
+            <ul class="space-y-3.5 text-[14.5px]">
+              <li class="flex flex-col sm:flex-row sm:justify-between gap-1">
+                <div>
+                  <strong class="text-zinc-900 dark:text-zinc-100">전주대학교 (Jeonju University)</strong>
+                  <p class="text-zinc-600 dark:text-zinc-300 text-sm">학사 과정 재학 · <span contenteditable="true" class="border-b border-dashed border-zinc-400 px-1 text-zinc-700 dark:text-zinc-200 outline-none">컴퓨터공학과</span></p>
+                </div>
+                <span class="font-mono text-xs text-zinc-500 dark:text-zinc-400 shrink-0">재학 중 · Jeonju, KR</span>
+              </li>
+              <li class="flex flex-col sm:flex-row sm:justify-between gap-1">
+                <div>
+                  <strong class="text-zinc-900 dark:text-zinc-100">전주대학교 피지컬 AI 부트캠프 3조</strong>
+                  <p class="text-zinc-600 dark:text-zinc-300 text-sm">AI 에이전트 도메인 학습 데이터(864건) 구축 및 경량 SLM(Qwen3.5-4B LoRA) 모델 고도화</p>
+                </div>
+                <span class="font-mono text-xs text-zinc-500 dark:text-zinc-400 shrink-0">2026</span>
+              </li>
+              <li class="flex flex-col sm:flex-row sm:justify-between gap-1">
+                <div>
+                  <strong class="text-zinc-900 dark:text-zinc-100">전주대학교 AI 커리어 점프업 캠프</strong>
+                  <p class="text-zinc-600 dark:text-zinc-300 text-sm">직무 맞춤형 기술 포트폴리오 설계, 정량 평가 지표 구조화 및 매칭데이 포스터 발표</p>
+                </div>
+                <span class="font-mono text-xs text-zinc-500 dark:text-zinc-400 shrink-0">2026.11</span>
+              </li>
+            </ul>
+          </section>
+
+          <!-- 2. Experience & Role -->
+          <section>
+            <h2 class="ap-section-title text-lg text-zinc-900 dark:text-zinc-100">Experience &amp; Role</h2>
+            <div class="space-y-3 text-[14.5px]">
+              <div class="flex flex-col sm:flex-row sm:justify-between gap-1">
+                <div>
+                  <strong class="text-zinc-900 dark:text-zinc-100">AI 데이터 파이프라인 &amp; 경량 모델링 전담</strong>
+                  <span class="text-zinc-500 dark:text-zinc-400 text-sm"> — 상황·취향 기반 AI 패션 에이전트 프로젝트 (4인 팀)</span>
+                </div>
+                <span class="font-mono text-xs text-ap-accent dark:text-ap-accentDark font-semibold shrink-0">2026.2학기</span>
+              </div>
+              <ul class="list-disc pl-5 space-y-1.5 text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
+                <li>초기 기준 데이터(Gold Data) 80건을 5 LOOK 표준 규격이 반영된 총 <strong>864건(코디 추천 540건 + 상황 판단 324건)</strong>으로 10.8배 확장</li>
+                <li><code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">validation_report.json</code> 기반 ID 중복·도구 편향 사전 검수 및 학습·검증·평가셋 엄격 격리 분할 구현</li>
+                <li>Google Colab T4 GPU 환경에서 <strong>Qwen3.5-4B LoRA(FP16)</strong> 파인튜닝 수행 및 동일 Test Set 8건(24개 세부 항목) 100% 통과 달성</li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- 3. Skills -->
+          <section>
+            <h2 class="ap-section-title text-lg text-zinc-900 dark:text-zinc-100">Skills</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+              <div class="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-800/40">
+                <h3 class="font-bold text-zinc-900 dark:text-zinc-100 mb-1.5 flex items-center gap-2">
+                  <i class="fa-solid fa-database text-ap-accent dark:text-ap-accentDark text-xs"></i>
+                  Data Engineering &amp; Validation
+                </h3>
+                <p class="text-zinc-600 dark:text-zinc-300 text-[13.5px] leading-relaxed">
+                  Python, JSON Schema, <code class="font-mono text-xs">validation_report.json</code> 자동 무결성 검수, 데이터 누수 방지 격리 분할
+                </p>
+              </div>
+              <div class="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-800/40">
+                <h3 class="font-bold text-zinc-900 dark:text-zinc-100 mb-1.5 flex items-center gap-2">
+                  <i class="fa-solid fa-brain text-ap-accent dark:text-ap-accentDark text-xs"></i>
+                  SLM Fine-Tuning &amp; Evaluation
+                </h3>
+                <p class="text-zinc-600 dark:text-zinc-300 text-[13.5px] leading-relaxed">
+                  Qwen3.5-4B, LoRA (FP16), Google Colab (T4 GPU), 24항목 자동 채점 파이프라인
+                </p>
+              </div>
+              <div class="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-800/40">
+                <h3 class="font-bold text-zinc-900 dark:text-zinc-100 mb-1.5 flex items-center gap-2">
+                  <i class="fa-solid fa-diagram-project text-ap-accent dark:text-ap-accentDark text-xs"></i>
+                  Agent &amp; Backend Integration
+                </h3>
+                <p class="text-zinc-600 dark:text-zinc-300 text-[13.5px] leading-relaxed">
+                  Tool Calling (날씨·일정·옷장·취향 4대 도구), Direct Answer 분기 설계, FastAPI &amp; PostgreSQL 스키마 정합성 검증
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. Portfolio (Replaced 'Publications' section as requested) -->
+          <section>
+            <div class="ap-section-title flex items-center justify-between">
+              <h2 class="text-lg text-zinc-900 dark:text-zinc-100">Portfolio <span class="text-xs font-normal text-zinc-500 dark:text-zinc-400 ml-1">(Selected Engineering Projects)</span></h2>
+              <button onclick="switchTab('portfolio')" class="text-xs font-semibold text-ap-accent dark:text-ap-accentDark hover:underline">
+                전체 아카이브 →
+              </button>
+            </div>
+            <div>
+              ${PORTFOLIO_ITEMS.map(renderPortfolioCard).join('')}
+            </div>
+          </section>
+
+          <!-- 5. Presentations & Posters (AcademicPages 'Talks' equivalent) -->
+          <section>
+            <div class="ap-section-title flex items-center justify-between">
+              <h2 class="text-lg text-zinc-900 dark:text-zinc-100">Presentations &amp; Posters</h2>
+              <button onclick="switchTab('presentations')" class="text-xs font-semibold text-ap-accent dark:text-ap-accentDark hover:underline">
+                포스터 요약 보기 →
+              </button>
+            </div>
+            <div class="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-800/30">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="font-mono text-xs font-bold text-ap-accent dark:text-ap-accentDark">2026.11</span>
+                <span class="text-xs text-zinc-500 dark:text-zinc-400">· 전주대학교 피지컬 AI 부트캠프 학술 매칭데이</span>
+              </div>
+              <h3 class="font-bold text-[15.5px] text-zinc-900 dark:text-zinc-100">
+                데이터 검증 및 경량 SLM 파인튜닝 기반 맞춤형 패션 추천 에이전트 (IMRaD 학술 포스터)
+              </h3>
+              <p class="text-sm text-zinc-600 dark:text-zinc-300 mt-1.5 leading-relaxed">
+                Introduction–Methods–Results–Discussion(IMRaD) 학술 포스터 규격으로 80건에서 864건으로의 데이터 확장 과정, Base(37.5%) → Pilot(87.5%) → LoRA v0.1(100.0%) 성능 우상향 추이, 그리고 HITL 기반 v0.2 고도화 로드맵을 발표했습니다.
+              </p>
+            </div>
+          </section>
+
+          <!-- 6. Recent Tech Blog Posts -->
+          <section>
+            <div class="ap-section-title flex items-center justify-between">
+              <h2 class="text-lg text-zinc-900 dark:text-zinc-100">Recent Tech Blog Posts</h2>
+              <button onclick="switchTab('blog')" class="text-xs font-semibold text-ap-accent dark:text-ap-accentDark hover:underline">
+                블로그 글 전체 보기 (${BLOG_POSTS.length}) →
+              </button>
+            </div>
+            <div class="divide-y divide-zinc-200/80 dark:divide-zinc-800">
+              ${BLOG_POSTS.map(post => `
+                <article class="py-3.5 first:pt-1">
+                  <div class="flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 font-mono mb-1">
+                    <span>${post.date}</span>
+                    <span>·</span>
+                    <span>${post.readTime}</span>
+                    <span>·</span>
+                    <span class="text-ap-accent dark:text-ap-accentDark font-sans font-semibold">${post.tags.join(' ')}</span>
+                  </div>
+                  <h3 class="text-[15.5px] font-bold text-zinc-900 dark:text-zinc-100">
+                    <button onclick="openBlogPost('${post.id}')" class="text-left hover:text-ap-accent dark:hover:text-ap-accentDark hover:underline transition">
+                      ${post.title}
+                    </button>
+                  </h3>
+                  <p class="text-sm text-zinc-600 dark:text-zinc-300 mt-1 line-clamp-2">${post.excerpt}</p>
+                </article>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderPortfolioArchiveView() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = PORTFOLIO_ITEMS.filter(item =>
+        !q ||
+        item.title.toLowerCase().includes(q) ||
+        item.summary.toLowerCase().includes(q) ||
+        item.tags.some(t => t.toLowerCase().includes(q))
+      );
+
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight">Portfolio</h1>
+            <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">AI 패션 에이전트 데이터 구축 · 경량 모델 파인튜닝 · 에이전트 아키텍처 엔지니어링 기록</p>
+          </div>
+
+          <!-- Search Filter -->
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"></i>
+            <input id="searchInput" type="text" value="${state.searchQuery}" oninput="setSearchQuery(this.value)" placeholder="프로젝트 제목, 기술 키워드(Qwen3.5, LoRA, JSON Schema) 검색..." class="w-full pl-9 pr-4 py-2 text-sm rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-ap-accent" />
+          </div>
+
+          <div class="divide-y divide-zinc-200 dark:divide-zinc-800">
+            ${filtered.length ? filtered.map(renderPortfolioCard).join('') : `<p class="py-8 text-center text-sm text-zinc-500">검색 조건에 일치하는 포트폴리오 항목이 없습니다.</p>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPortfolioDetailView(id) {
+      const item = PORTFOLIO_ITEMS.find(p => p.id === id) || PORTFOLIO_ITEMS[0];
+      return `
+        <article class="space-y-6">
+          <!-- Breadcrumbs -->
+          <nav class="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+            <button onclick="switchTab('cv')" class="hover:underline">CV</button>
+            <span>/</span>
+            <button onclick="switchTab('portfolio')" class="hover:underline">Portfolio</button>
+            <span>/</span>
+            <span class="text-zinc-800 dark:text-zinc-200 font-medium truncate">${item.year} Project</span>
+          </nav>
+
+          <header class="border-b border-zinc-200 dark:border-zinc-800 pb-5">
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-ap-accent/10 text-ap-accent dark:bg-ap-accentDark/15 dark:text-ap-accentDark">${item.year}</span>
+              <span class="text-xs text-zinc-500 dark:text-zinc-400">${item.venue}</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-zinc-900 dark:text-zinc-100 leading-snug">${item.title}</h1>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-2"><strong>김진호 (Jinho Kim)</strong> · ${item.role}</p>
+            <div class="flex flex-wrap gap-1.5 mt-3">
+              ${item.tags.map(t => `<span class="text-xs font-mono px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">#${t}</span>`).join('')}
+            </div>
+          </header>
+
+          <!-- Key Metrics Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            ${item.metrics.map(m => `
+              <div class="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-800/50">
+                <div class="text-xs text-zinc-500 dark:text-zinc-400">${m.label}</div>
+                <div class="font-mono text-base font-extrabold text-ap-accent dark:text-ap-accentDark mt-1">${m.value}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- IMRaD Style Breakdown -->
+          <div class="space-y-5 text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-300">
+            <div>
+              <h2 class="text-base font-bold text-zinc-900 dark:text-zinc-100 mb-1.5">1. 문제 정의 (Problem Statement)</h2>
+              <p>${item.detailSections.problem}</p>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-zinc-900 dark:text-zinc-100 mb-1.5">2. 구현 및 해결 방법 (Engineering Approach)</h2>
+              <p>${item.detailSections.approach}</p>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-zinc-900 dark:text-zinc-100 mb-1.5">3. 정량적 검증 결과 (Experimental Results)</h2>
+              <p>${item.detailSections.outcome}</p>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-zinc-900 dark:text-zinc-100 mb-1.5">4. 표준 데이터 · 출력 규격 예시</h2>
+              <pre class="bg-zinc-900 text-zinc-100 p-4 rounded-lg font-mono text-xs overflow-x-auto"><code>${item.detailSections.codeSample}</code></pre>
+            </div>
+          </div>
+
+          <div class="pt-5 border-t border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+            <button onclick="switchTab('portfolio')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+              ← 목록으로 돌아가기
+            </button>
+            <div class="flex items-center gap-2">
+              <button onclick="openMetricsModal('${item.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+                <i class="fa-solid fa-chart-simple"></i> 실험 수치 비교
+              </button>
+              <a href="${item.repoUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90 transition">
+                <i class="fa-brands fa-github"></i> GitHub 저장소 열기
+              </a>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderBlogListView() {
+      const tags = ['ALL', '#데이터파이프라인', '#LoRA파인튜닝', '#AIAgent', '#회고'];
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = BLOG_POSTS.filter(post => {
+        const matchTag = state.blogTagFilter === 'ALL' || post.tags.includes(state.blogTagFilter);
+        const matchSearch = !q || post.title.toLowerCase().includes(q) || post.excerpt.toLowerCase().includes(q) || post.tags.some(t => t.toLowerCase().includes(q));
+        return matchTag && matchSearch;
+      });
+
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight">Tech Blog</h1>
+            <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">데이터 파이프라인 설계, Qwen3.5-4B LoRA 파인튜닝, 에이전트 분기 실험 엔지니어링 노트</p>
+          </div>
+
+          <!-- Tag Filter & Search Bar -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5">
+              ${tags.map(tag => {
+                const active = state.blogTagFilter === tag;
+                return `
+                  <button onclick="setBlogTag('${tag}')" class="px-3 py-1.5 rounded-full text-xs font-semibold transition ${active ? 'bg-ap-accent text-white dark:bg-ap-accentDark dark:text-zinc-900' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'}">
+                    ${tag === 'ALL' ? '전체 글' : tag}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <div class="relative w-full sm:w-64">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"></i>
+              <input id="searchInput" type="text" value="${state.searchQuery}" oninput="setSearchQuery(this.value)" placeholder="블로그 글 검색..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-ap-accent" />
+            </div>
+          </div>
+
+          <!-- Post List -->
+          <div class="divide-y divide-zinc-200 dark:divide-zinc-800">
+            ${filtered.length ? filtered.map(post => `
+              <article class="py-5 first:pt-2">
+                <div class="flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 font-mono mb-1.5">
+                  <span class="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-sans font-semibold text-zinc-700 dark:text-zinc-300">${post.category}</span>
+                  <span>${post.date}</span>
+                  <span>·</span>
+                  <span><i class="fa-regular fa-clock mr-1"></i>${post.readTime}</span>
+                </div>
+                <h2 class="text-lg font-bold text-zinc-900 dark:text-zinc-100 leading-snug">
+                  <button onclick="openBlogPost('${post.id}')" class="text-left hover:text-ap-accent dark:hover:text-ap-accentDark hover:underline transition">
+                    ${post.title}
+                  </button>
+                </h2>
+                <p class="text-sm text-zinc-600 dark:text-zinc-300 mt-2 leading-relaxed">${post.excerpt}</p>
+                <div class="flex items-center justify-between mt-3">
+                  <div class="flex flex-wrap gap-1.5">
+                    ${post.tags.map(t => `<span class="text-xs font-mono text-ap-accent dark:text-ap-accentDark">${t}</span>`).join(' ')}
+                  </div>
+                  <button onclick="openBlogPost('${post.id}')" class="text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:text-ap-accent dark:hover:text-ap-accentDark transition">
+                    전문 읽기 →
+                  </button>
+                </div>
+              </article>
+            `).join('') : `<p class="py-8 text-center text-sm text-zinc-500">선택한 태그 또는 검색어에 해당하는 게시글이 없습니다.</p>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSingleBlogView(id) {
+      const post = BLOG_POSTS.find(p => p.id === id) || BLOG_POSTS[0];
+      return `
+        <article class="space-y-6">
+          <!-- Breadcrumbs -->
+          <nav class="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+            <button onclick="switchTab('cv')" class="hover:underline">CV</button>
+            <span>/</span>
+            <button onclick="switchTab('blog')" class="hover:underline">Tech Blog</button>
+            <span>/</span>
+            <span class="text-zinc-800 dark:text-zinc-200 font-medium">${post.category}</span>
+          </nav>
+
+          <header class="border-b border-zinc-200 dark:border-zinc-800 pb-5">
+            <div class="flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 font-mono mb-2">
+              <span class="px-2 py-0.5 rounded bg-ap-accent/10 text-ap-accent dark:bg-ap-accentDark/15 dark:text-ap-accentDark font-sans font-bold">${post.category}</span>
+              <span>${post.date}</span>
+              <span>·</span>
+              <span><i class="fa-regular fa-clock mr-1"></i>${post.readTime}</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-zinc-900 dark:text-zinc-100 leading-snug">${post.title}</h1>
+            <div class="flex flex-wrap gap-2 mt-3">
+              ${post.tags.map(t => `<span class="text-xs font-mono px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">${t}</span>`).join('')}
+            </div>
+          </header>
+
+          <!-- Article Body -->
+          <div class="text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-300">
+            ${post.content}
+          </div>
+
+          <div class="pt-5 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+            <button onclick="switchTab('blog')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+              ← 목록으로 돌아가기
+            </button>
+            <button onclick="switchTab('cv')" class="text-xs font-medium text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200">
+              CV 전체 보기로 이동
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderPresentationsView() {
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight">Presentations &amp; Posters</h1>
+            <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">학술 매칭데이 포스터 발표 및 연구 성과 요약 (IMRaD 구조)</p>
+          </div>
+
+          <article class="p-6 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-800/40 space-y-5">
+            <div>
+              <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-ap-accent/10 text-ap-accent dark:bg-ap-accentDark/15 dark:text-ap-accentDark">2026.11 · Poster Presentation</span>
+              <h2 class="text-xl font-bold text-zinc-900 dark:text-zinc-100 mt-2">
+                데이터 검증 및 경량 SLM 파인튜닝 기반 맞춤형 패션 추천 에이전트 (IMRaD 학술 포스터)
+              </h2>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">발표자: 김진호 · 소속: 전주대학교 피지컬 AI 부트캠프 3조</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div class="p-4 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                <h3 class="font-bold text-ap-terra mb-1.5">I. Introduction</h3>
+                <p class="text-zinc-600 dark:text-zinc-300 text-[13.5px] leading-relaxed">
+                  기존 Base 4B 모델의 코디 ID 문자열 불일치("look_001") 및 단순 질문(TEST-007) 과잉 JSON 출력 한계를 정의하고, 실서비스 앱·DB 즉시 연동 규격 100% 달성을 목표로 설정.
+                </p>
+              </div>
+              <div class="p-4 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                <h3 class="font-bold text-ap-terra mb-1.5">M. Methods</h3>
+                <p class="text-zinc-600 dark:text-zinc-300 text-[13.5px] leading-relaxed">
+                  기준 데이터 80건을 864건(추천 540·분기 324)으로 확장하고, validation_report.json 사전 무결성 검증 및 평가셋(8건) 격리 후 Qwen3.5-4B LoRA(FP16) 미세조정 수행.
+                </p>
+              </div>
+              <div class="p-4 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                <h3 class="font-bold text-ap-terra mb-1.5">R. Results</h3>
+                <p class="text-zinc-600 dark:text-zinc-300 text-[13.5px] leading-relaxed">
+                  Base(37.5%) → Pilot(87.5%) → LoRA v0.1(100.0%)로 단계별 우상향 성능 달성. 코디 ID 정확도 +40.0%p, 첫 행동 분기 정확도 +33.3%p 개선 입증.
+                </p>
+              </div>
+              <div class="p-4 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                <h3 class="font-bold text-ap-terra mb-1.5">D. Discussion</h3>
+                <p class="text-zinc-600 dark:text-zinc-300 text-[13.5px] leading-relaxed">
+                  고비용 대형 API 없이 경량 모델만으로 정형 추천 파이프라인을 구현했으며, 정성 검수에서 확인된 어휘 반복 및 표본 한계를 보완하기 위한 HITL 기반 v0.2 로드맵 제시.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <button onclick="openMetricsModal('portfolio-1')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-ap-accent text-white text-xs font-semibold hover:opacity-90 transition">
+                <i class="fa-solid fa-chart-line"></i> 단계별 우상향 수치 그래프 보기
+              </button>
+              <a href="https://github.com/2026-2-projects/ai-fashion-agent" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+                <i class="fa-brands fa-github"></i> GitHub 코드 저장소
+              </a>
+            </div>
+          </article>
+        </div>
+      `;
+    }
+
+    function renderSkillsView() {
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight">Technical Skills</h1>
+            <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">실제 프로젝트 실험 및 파이프라인 구축을 통해 검증된 기술 스택과 활용 근거</p>
+          </div>
+
+          <div class="space-y-4">
+            <div class="p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-800/40">
+              <div class="flex items-center justify-between mb-2">
+                <h2 class="text-base font-bold text-zinc-900 dark:text-zinc-100">1. Data Engineering &amp; Automated Validation</h2>
+                <span class="font-mono text-xs text-ap-accent dark:text-ap-accentDark font-semibold">80 → 864 Entries</span>
+              </div>
+              <p class="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed mb-3">
+                Python과 JSON Schema를 활용해 모델 학습 전 데이터의 문법 유효성, 중복 ID, 도구 호출 분포 편향을 자동 점검하는 <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">validation_report.json</code> 파이프라인을 구축했습니다.
+              </p>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="text-xs font-mono px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-800">Python</span>
+                <span class="text-xs font-mono px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-800">JSON Schema</span>
+                <span class="text-xs font-mono px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-800">validation_report.json</span>
+                <span class="text-xs font-mono px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-800">Data Leakage Prevention</span>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-800/40">
+              <div class="flex items-center justify-between mb-2">
+                <h2 class="text-base font-bold text-zinc-900 dark:text-zinc-100">2. 경량 SLM Fine-Tuning &amp; Quantitative Evaluation</h2>
+                <span class="font-mono text-xs text-emerald-600 dark:text-emerald-400 font-semibold">24/24 (100% Pass)</span>
+              </div>
+              <p class="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed mb-3">
+                제한된 GPU 자원(Colab T4)에서 Qwen3.5-4B 모델을 FP16 LoRA로 파인튜닝하여 Loss 안정 수렴(Train 0.4376 / Val 0.4976)을 이끌어내고, 동일 평가셋 24개 항목을 자동 채점하는 평가 스크립트를 운영했습니다.
+              </p>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="text-xs font-mono px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-800">Qwen3.5-4B</span>
+                <span class="text-xs font-mono px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-800">LoRA (PEFT)</span>
+                <span class="text-xs font-mono px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-800">FP16 Training</span>
+                <span class="text-xs font-mono px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-800">Automated Grading</span>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-800/40">
+              <div class="flex items-center justify-between mb-2">
+                <h2 class="text-base font-bold text-zinc-900 dark:text-zinc-100">3. Agent Architecture &amp; Backend Integration</h2>
+                <span class="font-mono text-xs text-ap-accent dark:text-ap-accentDark font-semibold">+33.3%p Action Accuracy</span>
+              </div>
+              <p class="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed mb-3">
+                날씨·일정·옷장·취향 4대 외부 도구 호출(Tool Calling)과 즉시 답변(Direct Answer) 분기 구조를 설계하고, FastAPI 및 PostgreSQL 데이터베이스 스키마와의 입출력 정합성을 검증했습니다.
+              </p>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="text-xs font-mono px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-800">Tool Calling</span>
+                <span class="text-xs font-mono px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-800">Direct Answer Routing</span>
+                <span class="text-xs font-mono px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-800">FastAPI</span>
+                <span class="text-xs font-mono px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-800">PostgreSQL</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMain() {
+      const container = document.getElementById('mainContent');
+      if (state.selectedBlogId) {
+        container.innerHTML = renderSingleBlogView(state.selectedBlogId);
+        return;
+      }
+      if (state.selectedPortfolioId) {
+        container.innerHTML = renderPortfolioDetailView(state.selectedPortfolioId);
+        return;
+      }
+      switch (state.activeTab) {
+        case 'portfolio':
+          container.innerHTML = renderPortfolioArchiveView();
+          break;
+        case 'blog':
+          container.innerHTML = renderBlogListView();
+          break;
+        case 'presentations':
+          container.innerHTML = renderPresentationsView();
+          break;
+        case 'skills':
+          container.innerHTML = renderSkillsView();
+          break;
+        case 'cv':
+        default:
+          container.innerHTML = renderCvView();
+          break;
+      }
+    }
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', () => {
+      updateNavUI();
+      renderMain();
+    });
+  </script>
+</body>
+</html>
